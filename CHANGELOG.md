@@ -7,4 +7,4 @@
 * Implementation of features to improve on identified and implemented some. Security is improving but deployment for sensitive systems is still dubious. Good enough for simple websites.
 
 ## 1.0.0.0 -- ?? upcoming
-* Feature rich and deployment for small systems is good. There is still things to consider like automatic deployment with docker-compose, HTTPS proxies and certificates.
+* Basic features and deployment for small systems is good.
