@@ -23,6 +23,9 @@ chmod +x initialize.sh
 Now, when the server starts, it will run this script.
 Finally, to start the web=server, simply run `cabal run` or build the executable `cabal build`. Note that the root of the website HAS to be "index.html".
 
+# Configuration syntax
+todo
+
 # Server CLI
 HaskellHost provides an interactive command-line interface to start, stop, restart, and check the status of your server. Commands like `:start`, `:restart <port>`, and `:status` make it easy to manage your running application without leaving the terminal.
 
@@ -31,6 +34,15 @@ HaskellHost uses dynamic routing for serving website files. Whenever the static 
 
 # Server-Side API Proxy
 HaskellHost provides an interface to proxy http requests with API-keys safely using string interpolation in a JavaScript style. Simply make an environment file `secrets.env` and fill in the lines with `KEY=SECRET` pairs. Then from the frontend send a string `https://api.endpoint/${KEY}` and the server will return the result to the client.
+
+## Whitelist & Syntax
+todo 
+
+# Cryptography
+todo 
+
+# Variables & Files
+todo
 
 ## Using JavaScript on the client
 Running the example website displays how this can be done. In the `secrets.env` we have `KANYE_API_KEY=kanye`, then on the front-end we can do the following:
@@ -44,6 +56,10 @@ Notice that this is the same syntax as JavaScript, but without the backticks. No
 
 # Todo features
 1. Support for going from secrets.env to environment variables on production
-2. Whitelist is currently really naive and limited, an upgrade would be nice
-3. IP-based rate limiting would be good, global rate limit would be a nice start
-4. Support for disk storage with encryption would be good
+2. Whitelist is currently really naive and limited, an upgrade would be nice:
+  - Safety upgrade for checking whitelist (redirects etc)
+  - Allow communication locally by a flag
+  - Some limited form of syntax (regex) to make it more convenient
+3. Allow server to keep variables with or without encryption
+4. An endpoint to serve the public key
+5. Support for file storage with or without encryption
