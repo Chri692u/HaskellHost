@@ -41,9 +41,6 @@ todo
 # Cryptography
 todo 
 
-# Variables & Files
-todo
-
 ## Using JavaScript on the client
 Running the example website displays how this can be done. In the `secrets.env` we have `KANYE_API_KEY=kanye`, then on the front-end we can do the following:
 ```JS
@@ -55,11 +52,8 @@ const response = await fetch(
 Notice that this is the same syntax as JavaScript, but without the backticks. Now the client will never see our secret "kanye" keeping it hidden on the server-side. Run the example and see for yourself using the `example-website` directory.
 
 # Todo features
-1. Support for going from secrets.env to environment variables on production
-2. Whitelist is currently really naive and limited, an upgrade would be nice:
-  - Safety upgrade for checking whitelist (redirects etc)
-  - Allow communication locally by a flag
-  - Some limited form of syntax (regex) to make it more convenient
-3. Allow server to keep variables with or without encryption
-4. An endpoint to serve the public key
-5. Support for file storage with or without encryption
+1. Improve proxy and make a plan for expansion of syntax
+2. Rate-limiting per IP from config
+3. later: Chron job like configurations
+4. later: gRPC for external code acting as endpoints
+5. only with gRPC: Public/private key generation and 'public' endpoint
