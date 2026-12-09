@@ -9,7 +9,7 @@ extra-source-files:
 
 library
   hs-source-dirs:      src
-  exposed-modules:     Console, Parser, Scripting, Secrets, Networking
+  exposed-modules:     Console, Parser, Scripting, Secrets, Networking, Ratelimiting, Proxy
                        
   build-depends:       base, mtl, text, containers, http-conduit,
                        parsec, haskeline, happstack-server, bytestring,

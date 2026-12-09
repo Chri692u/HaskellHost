@@ -52,8 +52,6 @@ const response = await fetch(
 Notice that this is the same syntax as JavaScript, but without the backticks. Now the client will never see our secret "kanye" keeping it hidden on the server-side. Run the example and see for yourself using the `example-website` directory.
 
 # Todo features
-1. Improve proxy and make a plan for expansion of syntax
+1. Improve configuration syntax
 2. Rate-limiting per IP from config
-3. later: Chron job like configurations
-4. later: gRPC for external code acting as endpoints
-5. only with gRPC: Public/private key generation and 'public' endpoint
+3. See and implement the new things in comments of config.ini
