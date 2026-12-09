@@ -7,16 +7,40 @@ extra-source-files:
     CHANGELOG.md
     README.md
 
+data-files:
+    test/examples/valid/*.ini
+    test/examples/invalid/*.ini
+    test/examples/folders/*.txt
+    test/examples/folders/html/*.html
+    test/examples/scripts/*.sh
+
 library
   hs-source-dirs:      src
-  exposed-modules:     Console, Parser, Scripting, Secrets, Networking, Ratelimiting, Proxy
+  exposed-modules:     Parsers.Tokens, Parsers.Configuration, Parsers.Sanitize,
+                       Scripting, Console, Secrets, Networking, Ratelimiting, Proxy
                        
   build-depends:       base, mtl, text, containers, http-conduit,
                        parsec, haskeline, happstack-server, bytestring,
-                       process
-
+                       process, filepath, directory
+    
 executable HaskellHost
     main-is:          Main.hs
-    build-depends:    base, text, bytestring, containers, happstack-server, directory, filepath, HaskellHost
+    build-depends:    base, text, bytestring, containers,
+                      happstack-server, directory, filepath,
+                      HaskellHost
     hs-source-dirs:   app
+    default-language: Haskell2010
+
+test-suite parser-tests
+    type:             exitcode-stdio-1.0
+    main-is:          ParserSpec.hs
+    hs-source-dirs:   test
+    build-depends:    base, HaskellHost
+    default-language: Haskell2010
+
+test-suite sanitize-tests
+    type:             exitcode-stdio-1.0
+    main-is:          SanitizeSpec.hs
+    hs-source-dirs:   test
+    build-depends:    base, HaskellHost, directory, filepath
     default-language: Haskell2010
