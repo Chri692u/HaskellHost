@@ -2,7 +2,6 @@ dist
 dist-*
 cabal-dev
 *.o
-*.ini
 *.hi
 *.hie
 *.chi
