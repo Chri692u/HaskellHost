@@ -35,9 +35,6 @@ HaskellHost uses dynamic routing for serving website files. Whenever the static 
 # Server-Side API Proxy
 HaskellHost provides an interface to proxy http requests with API-keys safely using string interpolation in a JavaScript style. Simply make an environment file `secrets.env` and fill in the lines with `KEY=SECRET` pairs. Then from the frontend send a string `https://api.endpoint/${KEY}` and the server will return the result to the client.
 
-## Whitelist & Syntax
-todo 
-
 # Cryptography
 todo 
 
