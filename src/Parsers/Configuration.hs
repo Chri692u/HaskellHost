@@ -1,10 +1,11 @@
 module Parsers.Configuration where
 
-import Data.Text (Text, pack)
+import Data.Text (Text, pack, unpack)
 import Data.List (elemIndices)
 import Text.Parsec
 import Text.Parsec.String (Parser)
 import qualified Parsers.Tokens as T
+import qualified Data.Map.Strict as M
 
 -- ----------------------
 -- Types
@@ -13,6 +14,7 @@ import qualified Parsers.Tokens as T
 type Key = Text
 type Secret = Text
 type URL = Text
+type Secrets = M.Map Key Secret
 
 data SecretSource
     = NoSecrets
@@ -37,7 +39,7 @@ data ConfigField
     | FProduction Bool
     | FWhitelist [WhitelistEntry]
     | FSecrets SecretSource
-    | FRateLimit RateLimitConfig
+    | FRateLimit (Maybe RateLimitConfig)
 
 data Config = Config
     { initialize :: Maybe FilePath
@@ -46,7 +48,7 @@ data Config = Config
     , production :: Bool
     , whitelist  :: [WhitelistEntry]
     , secrets    :: SecretSource
-    , rateLimit  :: RateLimitConfig
+    , rateLimit  :: Maybe RateLimitConfig
     } deriving (Show, Eq)
 
 -- ----------------------
@@ -101,7 +103,7 @@ buildConfig fields = do
     prod       <- optionalField getProduction False fields
     urls       <- optionalField getWhitelist [] fields
     secretSrc  <- requiredField getSecrets fields
-    rate       <- optionalField getRateLimit (RateLimitConfig 100 60) fields
+    rate       <- optionalField getRateLimit Nothing fields
     return Config
         { initialize = initScript
         , hport = port
@@ -175,11 +177,11 @@ parseEnvironment = do
     SecretEnvironment . map pack <$>
         T.brackets (T.stringLiteral `sepBy` T.symbol ",")
 
-parseRateLimit :: Parser RateLimitConfig
+parseRateLimit :: Parser (Maybe RateLimitConfig)
 parseRateLimit = do
     T.symbol "rate-limit"
     T.symbol "="
-    T.braces $ do
+    Just <$> T.braces (do
         T.symbol "requests"
         T.symbol "="
         requests <- T.integer
@@ -190,7 +192,56 @@ parseRateLimit = do
         return RateLimitConfig
             { maxRequests = requests
             , windowSeconds = window
-            }
+            })
+
+-- ----------------------
+-- Secrets parser
+-- ----------------------
+parseFileSecrets :: Parser Secrets
+parseFileSecrets = do
+    T.spaceConsumer
+    entries <- many (try parseSecretLine <* T.spaceConsumer)
+    eof
+    return $ M.fromList entries
+
+parseSecretLine :: Parser (Key, Secret)
+parseSecretLine = do
+    T.spaceConsumer
+    key <- pack <$> many1 (noneOf "= \t\r\n#")
+    T.symbol "="
+    value <- pack <$> many (noneOf "\r\n")
+    return (key, value)
+
+-- ----------------------
+-- Placeholder parser
+-- ----------------------
+
+parsePlaceholders :: Secrets -> Key -> Either String [Either String Secret]
+parsePlaceholders secrets input =
+    case parse (placeholdersParser secrets <* eof) "" (unpack input) of
+        Left err    -> Left $ "Parse error: " ++ show err
+        Right parts -> Right parts
+
+placeholdersParser :: Secrets -> Parser [Either String Secret]
+placeholdersParser secrets =
+    many (try (parsePlaceholder secrets) <|> parseNormal)
+
+parsePlaceholder :: Secrets -> Parser (Either String Secret)
+parsePlaceholder secrets = do
+    _ <- string "${"
+    key <- many1 (noneOf "}\r\n")
+    _ <- char '}'
+    return $ case M.lookup (pack key) secrets of
+        Just val -> Right val
+        Nothing  -> Left ("Missing key: " ++ key)
+
+parseNormal :: Parser (Either String Secret)
+parseNormal = do
+    chars <- many1 $ try $ do
+        notFollowedBy (try (string "${"))
+        anyChar
+    return $ Right (pack chars)
+
 -- ----------------------
 -- Getters for ConfigField
 -- ----------------------
@@ -212,5 +263,5 @@ getWhitelist xs = [v | FWhitelist v <- xs]
 getSecrets :: [ConfigField] -> [SecretSource]
 getSecrets xs = [v | FSecrets v <- xs]
 
-getRateLimit :: [ConfigField] -> [RateLimitConfig]
+getRateLimit :: [ConfigField] -> [Maybe RateLimitConfig]
 getRateLimit xs = [v | FRateLimit v <- xs]

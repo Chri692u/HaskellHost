@@ -9,7 +9,7 @@ import Data.Text (pack, unpack)
 import qualified Data.Text as T
 import qualified Network.HTTP.Simple as NW
 import qualified Data.ByteString.Lazy as BL
-import Parser
+import Parsers.Configuration
 import Secrets
 
 -- ----------------------
@@ -22,6 +22,9 @@ noCache sp = do
     r <- sp
     ok $ addHeader "Cache-Control" "no-store, no-cache, must-revalidate, max-age=0" r
 
+withCache :: ServerPart Response -> ServerPart Response
+withCache sp = undefined
+
 -- ----------------------
 -- Build a fresh router each time
 -- ----------------------
@@ -29,7 +32,7 @@ noCache sp = do
 --   1. API proxying with secret replacement
 --   2. Serving static files from a given directory with no-cache
 -- Creating a new router each time ensures updates to files or routes are reflected
-createRouter :: FilePath -> Whitelist -> Secrets -> ServerPart Response
+createRouter :: FilePath -> [WhitelistEntry] -> Secrets -> ServerPart Response
 createRouter dist whitelist secrets = msum
     [ dir "api" $ dir "proxy" $ do
           url <- look "url"
@@ -41,17 +44,17 @@ createRouter dist whitelist secrets = msum
 -- Convert Config to Happstack Conf
 -- ----------------------
 -- Only maps the port currently. Can extend for more server options.
-createConfig :: Config -> Conf
-createConfig cfg = nullConf { port = hport cfg }
+serverConfig :: Config -> Conf
+serverConfig cfg = nullConf { port = hport cfg }
 
 -- ----------------------
--- Start / Stop / Restart helpers
+-- Server CLI commands
 -- ----------------------
 -- Forks the server in a new thread
 startServer :: Config -> Secrets -> IO ThreadId
 startServer cfg secrets = do
-    let conf = createConfig cfg
-        router = createRouter (unpack $ folder cfg) (whitelist cfg) secrets
+    let conf = serverConfig cfg
+        router = createRouter (folder cfg) (whitelist cfg) secrets
     forkIO $ simpleHTTP conf router
 
 -- Start server only if it's not already running
@@ -114,15 +117,18 @@ proxyPass :: BL.ByteString -> ServerPart Response
 proxyPass result = ok $ toResponse result
 
 -- Proxy endpoint with secret replacement and URL-prefix whitelisting
-proxy :: Whitelist -> Secrets -> URL -> ServerPart Response
+proxy :: [WhitelistEntry] -> Secrets -> URL -> ServerPart Response
 proxy whitelist secrets url =
-    case fixURL url secrets of
+    case interpolate url secrets of
         Left err -> badRequest $ toResponse ("Secret replacement error: " ++ err)
         Right fixedUrl
             | isWhitelisted whitelist fixedUrl -> do
                 result <- liftIO $ proxyFetch (unpack fixedUrl)
                 proxyPass result
-            | otherwise -> forbidden $ toResponse ("Proxy URL is not whitelisted")
+            | otherwise -> forbidden $ toResponse "Proxy URL is not whitelisted"
 
-isWhitelisted :: Whitelist -> URL -> Bool
-isWhitelisted whitelist url = any (`T.isPrefixOf` url) whitelist
+isWhitelisted :: [WhitelistEntry] -> URL -> Bool
+isWhitelisted whitelist url = any matches whitelist
+  where
+    matches (ExactURL allowed) = url == allowed
+    matches (URLPattern prefix) = prefix `T.isPrefixOf` url

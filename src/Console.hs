@@ -5,7 +5,7 @@ import Control.Concurrent
 import Control.Monad.IO.Class
 import System.Exit (exitSuccess)
 import Text.Read (readMaybe)
-import Parser
+import Parsers.Configuration
 import Secrets
 import Networking
 

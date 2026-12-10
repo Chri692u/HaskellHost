@@ -1,42 +1,51 @@
+
 module Secrets where
 
-import Data.Text (pack, unpack)
-import qualified Data.Map as M
-import qualified Data.Text as T
-import qualified Data.Text.IO as TIO
-import Parser
+import qualified Data.Map.Strict as M
+import Data.Text (Text, pack, unpack)
+
+import System.Environment (lookupEnv)
+import Text.Parsec (parse)
+import Parsers.Configuration
 
 -- ----------------------
--- Load secrets from "secrets.env"
+-- Load according to source
 -- ----------------------
-loadSecrets :: IO Secrets
-loadSecrets = do
-    content <- TIO.readFile "secrets.env"
-    let ls = map (stripLine . pack) (lines $ unpack content)
-        pairs = mapMaybe parseLine ls
-    return $ M.fromList pairs
+loadSecrets :: SecretSource -> IO (Either String Secrets)
+loadSecrets source =
+    case source of
+        NoSecrets          -> return $ Right M.empty
+        SecretFile path    -> loadFileSecrets path
+        SecretEnvironment keys -> loadEnvSecrets keys
+
+-- ----------------------
+-- Load secrets from file
+-- ----------------------
+loadFileSecrets :: FilePath -> IO (Either String Secrets)
+loadFileSecrets path = do
+    contents <- readFile path
+    return $ either (Left . show) Right
+        (parse parseFileSecrets path contents)
+
+-- ----------------------
+-- Load secrets from environment
+-- ----------------------
+loadEnvSecrets :: [Text] -> IO (Either String Secrets)
+loadEnvSecrets keys = do
+    entries <- mapM loadSecret keys
+    return $ M.fromList <$> sequence entries
   where
-    parseLine line =
-        case T.breakOn (pack "=") line of
-            (key, val) | not (T.null val) -> Just (key, T.drop 1 val)
-            _ -> Nothing
-    mapMaybe f = foldr (\x acc -> case f x of
-                                Just y  -> y : acc
-                                Nothing -> acc) []
-    stripLine = T.strip
+    loadSecret key = do
+        value <- lookupEnv (unpack key)
+        return $ case value of
+            Just v  -> Right (key, pack v)
+            Nothing -> Left $ "Missing environment variable: " ++ unpack key
 
 -- ----------------------
 -- Replace placeholders with secrets
 -- ----------------------
-fixURL :: Key -> Secrets -> Either String URL
-fixURL input secrets =
-    case parsePlaceholders secrets input of
-        Left err    -> Left err
-        Right parts -> concatEither parts
-  where
-    concatEither :: [Either String Secret] -> Either String URL
-    concatEither xs =
-        case [e | Left e <- xs] of
-            []   -> Right $ mconcat [v | Right v <- xs]
-            errs -> Left $ unlines errs
+interpolate :: Key -> Secrets -> Either String URL
+interpolate input secrets = do
+    parts <- parsePlaceholders secrets input
+    mconcat <$> sequenceA parts
 
