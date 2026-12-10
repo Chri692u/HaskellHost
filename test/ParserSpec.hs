@@ -1,10 +1,10 @@
 module Main where
 
-import Control.Monad (when)
-import System.Exit (exitFailure)
-import System.IO (hPutStrLn, stderr)
+import Control.Monad
+import System.Exit
+import System.IO
 
-import Parsers.Configuration (parseConfigFile)
+import Parsers.Configuration
 import Paths_HaskellHost (getDataFileName)
 
 data Test = Test

@@ -1,9 +1,9 @@
 
 module Main where
 
-import Control.Monad (when)
-import System.Exit (exitFailure)
-import System.FilePath (normalise)
+import Control.Monad
+import System.Exit
+import System.FilePath
 
 import Parsers.Configuration
 import Parsers.Sanitize

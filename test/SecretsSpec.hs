@@ -1,10 +1,9 @@
 module Main where
 
-import Control.Monad (when)
-import System.Exit (exitFailure)
-
-import qualified Data.Map.Strict as M
+import Control.Monad
+import System.Exit
 import Data.Text (pack)
+import qualified Data.Map.Strict as M
 
 import Parsers.Configuration
 import Secrets
