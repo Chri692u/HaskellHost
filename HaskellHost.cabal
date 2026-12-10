@@ -22,7 +22,7 @@ library
                        
   build-depends:       base, mtl, text, containers, http-conduit,
                        parsec, haskeline, happstack-server, bytestring,
-                       process, filepath, directory
+                       process, filepath, directory, time
     
 executable HaskellHost
     main-is:          Main.hs
@@ -51,4 +51,11 @@ test-suite secrets-tests
     main-is:          SecretsSpec.hs
     hs-source-dirs:   test
     build-depends:    base, HaskellHost, containers, text, filepath
+    default-language: Haskell2010
+
+test-suite ratelimiting-tests
+    type:             exitcode-stdio-1.0
+    main-is:          RatelimitingSpec.hs
+    hs-source-dirs:   test
+    build-depends:    base, HaskellHost, containers, text, time, mtl
     default-language: Haskell2010
