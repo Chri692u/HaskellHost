@@ -177,7 +177,7 @@ parseEnvironment = do
 
 parseRateLimit :: Parser RateLimitConfig
 parseRateLimit = do
-    T.symbol "rate_limit"
+    T.symbol "rate-limit"
     T.symbol "="
     T.braces $ do
         T.symbol "requests"

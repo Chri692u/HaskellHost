@@ -1,42 +1,52 @@
 # HaskellHost
- A configurable HTTP server for hosting websites with safe proxy.
- 
+ A configurable general HTTP server with support for modern features such as:
+ - Server side proxy with whitelist
+ - Configurable rate-limiting
+ - API Key/Secret storage
+ - Hot-reloading for development
+ - Cryptography key generation
+
 # How to start
-To start out, create a new folder for the website inside the HaskellHost repo and clone your website
-```
-mkdir dist-website
-cd dist-website
-git pull *your website repo*
-```
-Once we have the website ready, we can configure the server. Open the config file and fill it out:
-```bash
-initialize = false
-port = 8080
-folder = example-website
-```
-Now, the `initialize = false` line tells the web-server that we do not have a startup script. If you want the server to run a script before starting the server, set this to `initialize = true` and make a shell script inside the HaskellHost repo:
-```
-touch initialize.sh
-vim initialize -- Write the shell script
-chmod +x initialize.sh
-```
-Now, when the server starts, it will run this script.
-Finally, to start the web=server, simply run `cabal run` or build the executable `cabal build`. Note that the root of the website HAS to be "index.html".
+Haskell host reads a configuration and runs a webserver on them. Simply write the configuration and then `cabal run` or `cabal build` and run the executable, the configuration support various levels of complexity
 
 # Configuration syntax
-todo
+A configuration is the specification for the webserver and built by the following components:
+### Initialise script
+### Hosting port
+### Website folder
+### Production flag
+### Whitelist
+### Secrets
+### Rate-limit
 
 # Server CLI
-HaskellHost provides an interactive command-line interface to start, stop, restart, and check the status of your server. Commands like `:start`, `:restart <port>`, and `:status` make it easy to manage your running application without leaving the terminal.
+HaskellHost provides an interactive command-line interface for application management:
+- `:stop` -- stops the server
+- `:start` -- starts the server
+- `:start <port>` -- starts the server on another port
+- `:restart` -- restarts the server
+- `:restart <port>` -- restarts the server on another port
+- `:status` -- prints thr server status
+- `:kill` -- stops HaskellHost
+- `:help` -- lists the commands
 
 # Dynamic routing
-HaskellHost uses dynamic routing for serving website files. Whenever the static files in your project folder are updated, the server automatically serves the latest versions — no need to restart the application.
-
-# Server-Side API Proxy
-HaskellHost provides an interface to proxy http requests with API-keys safely using string interpolation in a JavaScript style. Simply make an environment file `secrets.env` and fill in the lines with `KEY=SECRET` pairs. Then from the frontend send a string `https://api.endpoint/${KEY}` and the server will return the result to the client.
+When the `production = false`, HaskellHost uses dynamic routing for serving website files. Whenever the static files in your project folder are updated, the server automatically serves the latest versions — no need to restart.
 
 # Cryptography
 todo 
+
+# Secrets
+HaskellHost keeps your secrets on the server side for its proxy. Information you cannot keep on your front-end can be stored by HaskellHost.
+
+## Secrets from file
+Secret files are environement files like `secrets.env` with `KEY:VALUE` pairs.
+
+## Secrets from environment variables
+Environment variables are required when `production = true`. It simply uses the environment variables on the system.
+
+# Server-Side API Proxy
+todo
 
 ## Using JavaScript on the client
 Running the example website displays how this can be done. In the `secrets.env` we have `KANYE_API_KEY=kanye`, then on the front-end we can do the following:
@@ -47,8 +57,3 @@ const response = await fetch(
         );
 ```
 Notice that this is the same syntax as JavaScript, but without the backticks. Now the client will never see our secret "kanye" keeping it hidden on the server-side. Run the example and see for yourself using the `example-website` directory.
-
-# Todo features
-1. Improve configuration syntax
-2. Rate-limiting per IP from config
-3. See and implement the new things in comments of config.ini

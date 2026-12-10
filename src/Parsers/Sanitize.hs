@@ -14,11 +14,11 @@ sanitizeRateLimit config
     | maxRequests config <= 0 = Left "Maximum requests must be positive"
     | windowSeconds config <= 0 = Left "Rate limit window must be positive"
     | otherwise = Right config
-    
+
 sanitizeFolder :: FilePath -> IO (Either String FilePath)
 sanitizeFolder path = do
     let dir = normalise path
-    sanitized <- pure (sanitizePath path)
+    let sanitized = (sanitizePath path)
     case sanitized of
         Left err -> pure (Left err)
         Right _ -> do
