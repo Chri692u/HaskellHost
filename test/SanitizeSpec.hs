@@ -76,7 +76,12 @@ tests =
     (do
         path <- getDataFileName "test/examples/scripts/executable.sh"
         result <- sanitizeInitialize (Just path)
-        return $ result == Right (Just (normalise path))
+        case result of
+            Left _ -> do
+                putStrLn "Executable script test failed: Script is not executable, did you give it execute permissions?"
+                return False
+            Right (Just path) -> do
+                return $ result == Right (Just (normalise path))
     )
 
     , Test "Non-executable initialization script"
