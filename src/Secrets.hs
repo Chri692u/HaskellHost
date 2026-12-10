@@ -3,7 +3,6 @@ module Secrets where
 
 import qualified Data.Map.Strict as M
 import Data.Text (Text, pack, unpack)
-
 import System.Environment (lookupEnv)
 import Text.Parsec (parse)
 import Parsers.Configuration

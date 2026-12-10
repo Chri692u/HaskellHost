@@ -18,7 +18,8 @@ data-files:
 library
   hs-source-dirs:      src
   exposed-modules:     Parsers.Tokens, Parsers.Configuration, Parsers.Sanitize,
-                       Scripting, Console, Secrets, Networking, Ratelimiting, Proxy
+                       Server.Networking, Server.Context, Server.Proxy, Server.Commands,
+                       Scripting, Console, Secrets, Ratelimiting
                        
   build-depends:       base, mtl, text, containers, http-conduit,
                        parsec, haskeline, happstack-server, bytestring,

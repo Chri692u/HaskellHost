@@ -5,13 +5,11 @@ import qualified Data.Map.Strict as M
 import Data.Map.Strict (Map)
 import Data.Time.Clock
 import Control.Monad.State.Strict
-
 import Parsers.Configuration
 
 -- ----------------------
 -- Types
 -- ----------------------
-
 type ClientIP = String
 
 data RateLimitState = RateLimitState

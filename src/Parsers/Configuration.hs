@@ -10,7 +10,6 @@ import qualified Data.Map.Strict as M
 -- ----------------------
 -- Types
 -- ----------------------
-
 type Key = Text
 type Secret = Text
 type URL = Text

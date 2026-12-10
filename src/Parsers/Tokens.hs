@@ -4,7 +4,9 @@ import Text.Parsec
 import Text.Parsec.String (Parser)
 import Control.Monad (void)
 
--- Whitespace and comments
+-- ----------------------
+-- Token parser
+-- ----------------------
 spaceConsumer :: Parser ()
 spaceConsumer = skipMany $
     void space <|> lineComment
@@ -12,7 +14,9 @@ spaceConsumer = skipMany $
 lineComment :: Parser ()
 lineComment = char '#' *> skipMany (noneOf "\r\n")
 
--- Lexemes
+-- ----------------------
+-- Lexeme and symbols
+-- ----------------------
 lexeme :: Parser a -> Parser a
 lexeme p = p <* spaceConsumer
 

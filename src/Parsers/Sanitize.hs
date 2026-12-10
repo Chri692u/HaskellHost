@@ -5,6 +5,9 @@ import System.Directory (doesFileExist, doesDirectoryExist, getPermissions, exec
 import System.FilePath (normalise, (</>))
 import Scripting
 
+-- ----------------------
+-- Sanitization functions
+-- ----------------------
 sanitizePort :: Int -> Either String Int
 sanitizePort port
     | port >= 1 && port <= 65535 = Right port
