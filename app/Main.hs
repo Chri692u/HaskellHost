@@ -1,12 +1,11 @@
 
 module Main where
 
-import Control.Monad (when)
-
 import Parsers.Configuration
 import Console
 import Scripting
 import Secrets
+import Server.Context (createServerContext)
 
 main :: IO ()
 main = do
@@ -30,11 +29,14 @@ main = do
                         Just script -> do
                             putStrLn "Running initialization script..."
                             runScript script
+
                         Nothing -> return ()
+
+                    context <- createServerContext cfg secretValues
 
                     putStrLn "HaskellHost starting..."
                     putStrLn $
                         "Server running on: http://localhost:"
                         ++ show (hport cfg)
 
-                    start cfg secretValues
+                    start context

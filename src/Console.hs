@@ -1,66 +1,71 @@
+
 module Console where
 
 import System.Console.Haskeline
-import Control.Concurrent
+import Control.Concurrent (ThreadId)
 import Control.Monad.IO.Class
 import System.Exit (exitSuccess)
-import Text.Read (readMaybe)
-import Parsers.Configuration
-import Secrets
-import Networking
+import Server.Context
+import Server.Commands
 
 -- ----------------------
 -- Run the server on startup
 -- ----------------------
-start :: Config -> Secrets -> IO ()
-start cfg secrets = do
-    tid <- startServer cfg secrets
-    console (Just tid) cfg secrets
+start :: ServerContext -> IO ()
+start context = do
+    tid <- startServer context
+    console (Just tid) context
 
 -- ----------------------
 -- Console loop
 -- ----------------------
-console :: Maybe ThreadId -> Config -> Secrets -> IO ()
-console mTid cfg secrets = runInputT defaultSettings (loop mTid cfg secrets)
+console :: Maybe ThreadId -> ServerContext -> IO ()
+console mTid context =
+    runInputT defaultSettings (loop mTid context)
   where
-    loop :: Maybe ThreadId -> Config -> Secrets -> InputT IO ()
-    loop mTid cfg secrets = do
+    loop :: Maybe ThreadId -> ServerContext -> InputT IO ()
+    loop mTid context = do
         minput <- getInputLine "> "
         case minput of
-            Nothing -> loop mTid cfg secrets
+            Nothing -> loop mTid context
             Just input -> do
-                let trimmed = dropWhile (==' ') input
+                let trimmed = dropWhile (== ' ') input
                 if null trimmed
-                   then loop mTid cfg secrets
-                   else handleCommand mTid cfg secrets trimmed >>= \newTid ->
-                        loop newTid cfg secrets
+                    then loop mTid context
+                    else do
+                        (newTid, newContext) <-
+                            handleCommand mTid context trimmed
+                        loop newTid newContext
 
 -- ----------------------
 -- Command handling
 -- ----------------------
-handleCommand :: Maybe ThreadId -> Config -> Secrets -> String -> InputT IO (Maybe ThreadId)
-handleCommand mTid cfg secrets input =
+handleCommand :: Maybe ThreadId -> ServerContext -> String -> InputT IO (Maybe ThreadId, ServerContext)
+handleCommand mTid context input =
     case words input of
-        [":stop"] -> liftIO $ stopServer mTid
-        [":start"] -> liftIO $ startServerIfNotRunning mTid cfg secrets
-        [":start", portStr] -> liftIO $ startServerWithPort mTid cfg secrets portStr
-        [":restart"] -> liftIO $ putStrLn "Error: :restart requires a port. Usage: :restart <port>" >> return mTid
-        [":restart", portStr] -> liftIO $ restartServer mTid cfg secrets portStr
-        [":status"] -> liftIO $ serverStatus mTid cfg
+        [":stop"] -> liftIO $ stopServer mTid context
+        [":start"] -> liftIO $ startServerIfNotRunning mTid context
+        [":start", portStr] -> liftIO $ startServerWithPort mTid context portStr
+        [":restart"] -> liftIO $ do
+            putStrLn "Error: :restart requires a port. Usage: :restart <port>"
+            return (mTid, context)
+        [":restart", portStr] -> liftIO $ restartServer mTid context portStr
+        [":status"] -> liftIO $ serverStatus mTid context
         [":kill"] -> liftIO $ do
-            _ <- stopServer mTid
+            _ <- stopServer mTid context
             putStrLn "HaskellHost shutting down."
             exitSuccess
         [":help"] -> liftIO $ do
             putStrLn "Available commands:"
-            putStrLn "  :start            - Starts the server using the config's port if not running."
+            putStrLn "  :start            - Starts the server using the current port if not running."
             putStrLn "  :start <port>     - Starts the server on the specified port if not running."
             putStrLn "  :stop             - Stops the server if it is running."
-            putStrLn "  :restart <port>   - Restarts the server on the specified port, reloading static files."
-            putStrLn "  :status           - Shows if the server is running, the port, and access URL."
+            putStrLn "  :restart <port>   - Restarts the server on the specified port."
+            putStrLn "  :status           - Shows the server status and access URL."
             putStrLn "  :kill             - Stops the server and exits the program."
             putStrLn "  :help             - Displays this help message."
-            return mTid
+            return (mTid, context)
         _ -> liftIO $ do
-            putStrLn $ "Unknown command: " ++ input ++ ". Type :help for commands."
-            return mTid
+            putStrLn $
+                "Unknown command: " ++ input ++ ". Type :help for commands."
+            return (mTid, context)
