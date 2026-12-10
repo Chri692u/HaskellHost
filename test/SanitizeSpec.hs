@@ -7,6 +7,7 @@ import System.FilePath (normalise)
 
 import Parsers.Configuration
 import Parsers.Sanitize
+import Scripting
 import Paths_HaskellHost (getDataFileName)
 
 data Test = Test
@@ -25,24 +26,27 @@ tests =
     , Test "Port too high"
         (return $ either (const True) (const False) (sanitizePort 65536))
 
+    , Test "No rate limit"
+        (return $ sanitizeRateLimit Nothing == Right Nothing)
+
     , Test "Valid rate limit"
-        (return $ sanitizeRateLimit (RateLimitConfig 100 60)
-            == Right (RateLimitConfig 100 60))
+        (return $ sanitizeRateLimit (Just (RateLimitConfig 100 60))
+            == Right (Just (RateLimitConfig 100 60)))
 
     , Test "Invalid request count"
         (return $ either (const True) (const False)
-            (sanitizeRateLimit (RateLimitConfig 0 60)))
+            (sanitizeRateLimit (Just (RateLimitConfig 0 60))))
 
     , Test "Invalid window"
         (return $ either (const True) (const False)
-            (sanitizeRateLimit (RateLimitConfig 100 0)))
+            (sanitizeRateLimit (Just (RateLimitConfig 100 0))))
 
     , Test "Empty path"
         (return $ either (const True) (const False)
-            (sanitizePath ""))
+            (checkPath ""))
 
     , Test "Path normalization"
-        (return $ sanitizePath "./test/../test"
+        (return $ checkPath "./test/../test"
             == Right (normalise "./test/../test"))
 
     , Test "Valid folder"

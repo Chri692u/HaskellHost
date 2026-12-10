@@ -3,22 +3,24 @@ module Parsers.Sanitize where
 import Parsers.Configuration
 import System.Directory (doesFileExist, doesDirectoryExist, getPermissions, executable)
 import System.FilePath (normalise, (</>))
+import Scripting
 
 sanitizePort :: Int -> Either String Int
 sanitizePort port
     | port >= 1 && port <= 65535 = Right port
     | otherwise = Left "Port must be between 1 and 65535"
 
-sanitizeRateLimit :: RateLimitConfig -> Either String RateLimitConfig
-sanitizeRateLimit config
+sanitizeRateLimit :: Maybe RateLimitConfig -> Either String (Maybe RateLimitConfig)
+sanitizeRateLimit Nothing = Right Nothing
+sanitizeRateLimit (Just config)
     | maxRequests config <= 0 = Left "Maximum requests must be positive"
     | windowSeconds config <= 0 = Left "Rate limit window must be positive"
-    | otherwise = Right config
+    | otherwise = Right (Just config)
 
 sanitizeFolder :: FilePath -> IO (Either String FilePath)
 sanitizeFolder path = do
     let dir = normalise path
-    let sanitized = (sanitizePath path)
+    let sanitized = (checkPath path)
     case sanitized of
         Left err -> pure (Left err)
         Right _ -> do
@@ -33,7 +35,7 @@ sanitizeFolder path = do
 sanitizeInitialize :: Maybe FilePath -> IO (Either String (Maybe FilePath))
 sanitizeInitialize Nothing = pure $ Right Nothing
 sanitizeInitialize (Just path) = do
-    let result = sanitizePath path
+    let result = checkPath path
     case result of
         Left err -> pure $ Left err
         Right script -> do
@@ -43,9 +45,3 @@ sanitizeInitialize (Just path) = do
                 (False, _) -> Left "Initialization script does not exist"
                 (_, False) -> Left "Initialization script is not executable"
                 _ -> Right (Just script)
-
-sanitizePath :: FilePath -> Either String FilePath
-sanitizePath path
-    | null path = Left "Path cannot be empty"
-    | '\0' `elem` path = Left "Path contains a null byte"
-    | otherwise = Right (normalise path)
