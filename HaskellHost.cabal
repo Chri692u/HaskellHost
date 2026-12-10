@@ -13,6 +13,7 @@ data-files:
     test/examples/folders/*.txt
     test/examples/folders/html/*.html
     test/examples/scripts/*.sh
+    test/examples/secrets/secrets.env
 
 library
   hs-source-dirs:      src
@@ -43,4 +44,11 @@ test-suite sanitize-tests
     main-is:          SanitizeSpec.hs
     hs-source-dirs:   test
     build-depends:    base, HaskellHost, directory, filepath
+    default-language: Haskell2010
+
+test-suite secrets-tests
+    type:             exitcode-stdio-1.0
+    main-is:          SecretsSpec.hs
+    hs-source-dirs:   test
+    build-depends:    base, HaskellHost, containers, text, filepath
     default-language: Haskell2010

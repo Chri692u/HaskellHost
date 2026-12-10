@@ -39,16 +39,16 @@ todo
 # Secrets
 HaskellHost keeps your secrets on the server side for its proxy. Information you cannot keep on your front-end can be stored by HaskellHost.
 
-## Secrets from file
-Secret files are environement files like `secrets.env` with `KEY:VALUE` pairs.
+### Secrets from file
+Secret files are environement files like `secrets.env` with `KEY=VALUE` pairs.
 
-## Secrets from environment variables
+### Secrets from environment variables
 Environment variables are required when `production = true`. It simply uses the environment variables on the system.
 
 # Server-Side API Proxy
 todo
 
-## Using JavaScript on the client
+### Using JavaScript on the client
 Running the example website displays how this can be done. In the `secrets.env` we have `KANYE_API_KEY=kanye`, then on the front-end we can do the following:
 ```JS
 const placeholderUrl = "https://api.${KANYE_API_KEY}.rest/";
@@ -56,4 +56,4 @@ const response = await fetch(
           `/api/proxy?url=${encodeURIComponent(placeholderUrl)}`
         );
 ```
-Notice that this is the same syntax as JavaScript, but without the backticks. Now the client will never see our secret "kanye" keeping it hidden on the server-side. Run the example and see for yourself using the `example-website` directory.
+The website will interpolate the string giving `https://api.kanye.rest/`, sending the request to the endpoint and forward it to the front-end. Notice that this is the same syntax as JavaScript, but without the backticks. Now the client will never see our secret "kanye" keeping it hidden on the server-side. Run the example and see for yourself using the `example-website` directory.
