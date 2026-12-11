@@ -1,7 +1,7 @@
 module Parsers.Configuration where
 
 import Data.Text (Text, pack, unpack)
-import Data.List (elemIndices)
+import Data.List (elemIndices, dropWhileEnd)
 import Text.Parsec
 import Text.Parsec.String (Parser)
 import qualified Parsers.Tokens as T
@@ -151,8 +151,9 @@ parseEntry = do
         url <- T.stringLiteral
         case elemIndices '*' url of
             [] -> return $ ExactURL (pack url)
-            [i] | i == length url - 1 ->
-                return $ URLPattern (pack url)
+            [i] | i == length url - 1 -> do
+                let url' = dropWhileEnd (== '*') url
+                return $ URLPattern (pack url')
             _ -> parserFail "Whitelist wildcard (*) must appear exactly once at the end of the URL"
 
 parseSecrets :: Parser SecretSource
