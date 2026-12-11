@@ -4,7 +4,6 @@
  - Configurable rate-limiting
  - API Key/Secret storage
  - Hot-reloading for development
- - Cryptography key generation
 
 # How to start
 Haskell host reads a configuration and runs a webserver on them. Simply write the configuration and then `cabal run` or `cabal build` and run the executable, the configuration support various levels of complexity
@@ -33,23 +32,25 @@ HaskellHost provides an interactive command-line interface for application manag
 # Dynamic routing
 When the `production = false`, HaskellHost uses dynamic routing for serving website files. Whenever the static files in your project folder are updated, the server automatically serves the latest versions — no need to restart.
 
-# Cryptography
-todo 
+# Rate-limiting
+todo
 
 # Secrets
 HaskellHost keeps your secrets on the server side for its proxy. Information you cannot keep on your front-end can be stored by HaskellHost.
+### No secrets
+No secrets are to explicitly state you will not be supplying environment variables or a file.
 
 ### Secrets from file
-Secret files are environement files like `secrets.env` with `KEY=VALUE` pairs.
+Secret files are environement files like `secrets.env` with `KEY=VALUE` pairs. Env files are intended for development and not production.
 
 ### Secrets from environment variables
-Environment variables are required when `production = true`. It simply uses the environment variables on the system.
+Environment variables are recommended when `production = true`, HaskellHost will issue a warning otherwise. It simply uses the environment variables on the system.
 
 # Server-Side API Proxy
-todo
+HaskellHost supports HTTP Proxy requests with or without the API secrets. It matches the incoming URL to the whitelist, does the proxy call and returns the response to the client and also supports deployments that use reverse HTTPS proxies.
 
 ### Using JavaScript on the client
-Running the example website displays how this can be done. In the `secrets.env` we have `KANYE_API_KEY=kanye`, then on the front-end we can do the following:
+Running the example website displays how this can be done. In the `/example/website/secrets.env` with `KANYE_API_KEY=kanye`, then on the front-end we can do the following:
 ```JS
 const placeholderUrl = "https://api.${KANYE_API_KEY}.rest/";
 const response = await fetch(
