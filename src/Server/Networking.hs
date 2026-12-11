@@ -42,11 +42,3 @@ createRouter context = msum
     ]
     where
         staticFiles = serveDirectory EnableBrowsing ["index.html"] (staticFolder context)
-
-
-
--- ----------------------
--- Rate-limiting logic
--- ----------------------
--- NB. To counter reverse proxy forwards, we need to check the X-forwarded-For header:
--- forwardedFor <- getHeader "X-Forwarded-For" req

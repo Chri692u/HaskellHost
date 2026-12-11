@@ -34,8 +34,15 @@ proxy whitelist secrets url =
                 proxyPass result
             | otherwise -> forbidden $ toResponse "Proxy URL is not whitelisted"
 
+-- Check if the URL is whitelisted
 isWhitelisted :: [WhitelistEntry] -> URL -> Bool
 isWhitelisted whitelist url = any matches whitelist
   where
     matches (ExactURL allowed) = url == allowed
     matches (URLPattern prefix) = prefix `T.isPrefixOf` url
+
+-- ----------------------
+-- Rate-limiting logic (if you do more proxy for http, implement rate-limiting elsewhere)
+-- ----------------------
+-- NB. To counter reverse proxy forwards, we need to check the X-forwarded-For header:
+-- forwardedFor <- getHeader "X-Forwarded-For" req

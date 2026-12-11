@@ -8,13 +8,22 @@ import Text.Parsec (parse)
 import Parsers.Configuration
 
 -- ----------------------
+-- Check secret type
+-- ----------------------
+checkSecret :: Config -> Bool
+checkSecret cfg =  case secrets cfg of
+    SecretFile _ -> not (production cfg)
+    SecretEnvironment _ -> production cfg
+    NoSecrets -> True
+
+-- ----------------------
 -- Load according to source
 -- ----------------------
 loadSecrets :: SecretSource -> IO (Either String Secrets)
 loadSecrets source =
     case source of
-        NoSecrets          -> return $ Right M.empty
-        SecretFile path    -> loadFileSecrets path
+        NoSecrets              -> return $ Right M.empty
+        SecretFile path        -> loadFileSecrets path
         SecretEnvironment keys -> loadEnvSecrets keys
 
 -- ----------------------
