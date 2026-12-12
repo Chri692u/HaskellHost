@@ -38,12 +38,21 @@ createRouter context = msum
           proxy (rateLimiter context)
                 (whitelist context, secrets context, pack url)
 
+    -- Root always serves index.html without caching
+    , nullDir >> noCache indexHtml
+
+    -- Static files retain production/development caching
     , if productionMode context
         then withCache staticFiles
         else noCache staticFiles
 
+    -- SPA fallback for Vue Router paths
     , noCache indexHtml
     ]
     where
-        staticFiles = serveDirectory EnableBrowsing [] (staticFolder context)
-        indexHtml = serveFile (asContentType "text/html") (staticFolder context </> "index.html")
+        staticFiles =
+            serveDirectory EnableBrowsing ["index.html"] (staticFolder context)
+
+        indexHtml =
+            serveFile (asContentType "text/html")
+                (staticFolder context </> "index.html")
