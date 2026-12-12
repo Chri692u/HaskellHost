@@ -61,8 +61,7 @@ proxy limiter (whitelist, secrets, url) = do
         Allowed ->
             performProxy (whitelist, secrets, url)
         Rejected -> do
-            setResponseCode 429
-            ok $ toResponse "Rate limit exceeded. Please try again later."
+            resp 429 $ toResponse "Rate limit exceeded. Please try again later."
 
 handleRateLimit :: Maybe (MVar RateLimiter) -> ClientIP -> IO Answer
 handleRateLimit Nothing _ = return Allowed
