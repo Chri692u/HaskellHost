@@ -42,14 +42,8 @@ createRouter context = msum
         then withCache staticFiles
         else noCache staticFiles
 
-    , if productionMode context
-        then withCache indexHtml
-        else noCache indexHtml
+    , noCache indexHtml
     ]
     where
-        staticFiles =
-            serveDirectory EnableBrowsing ["index.html"] (staticFolder context)
-
-        indexHtml =
-            serveFile (asContentType "text/html")
-                (staticFolder context </> "index.html")
+        staticFiles = serveDirectory EnableBrowsing ["index.html"] (staticFolder context)
+        indexHtml = serveFile (asContentType "text/html") (staticFolder context </> "index.html")
