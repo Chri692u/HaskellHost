@@ -45,5 +45,5 @@ createRouter context = msum
     , noCache indexHtml
     ]
     where
-        staticFiles = serveDirectory EnableBrowsing ["index.html"] (staticFolder context)
+        staticFiles = serveDirectory EnableBrowsing [] (staticFolder context)
         indexHtml = serveFile (asContentType "text/html") (staticFolder context </> "index.html")
