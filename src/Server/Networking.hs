@@ -4,6 +4,7 @@ module Server.Networking where
 import Happstack.Server
 import Happstack.Server.RqData (look)
 import Control.Monad (msum)
+import System.FilePath ((</>))
 import Data.Text (pack)
 import Server.Context
 import Server.Proxy
@@ -34,8 +35,21 @@ createRouter :: ServerContext -> ServerPart Response
 createRouter context = msum
     [ dir "api" $ dir "proxy" $ do
           url <- look "url"
-          proxy (rateLimiter context) (whitelist context, secrets context, pack url)
-    , if productionMode context then withCache staticFiles else noCache staticFiles
+          proxy (rateLimiter context)
+                (whitelist context, secrets context, pack url)
+
+    , if productionMode context
+        then withCache staticFiles
+        else noCache staticFiles
+
+    , if productionMode context
+        then withCache indexHtml
+        else noCache indexHtml
     ]
     where
-        staticFiles = serveDirectory EnableBrowsing ["index.html"] (staticFolder context)
+        staticFiles =
+            serveDirectory EnableBrowsing ["index.html"] (staticFolder context)
+
+        indexHtml =
+            serveFile (asContentType "text/html")
+                (staticFolder context </> "index.html")
