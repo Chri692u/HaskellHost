@@ -34,10 +34,7 @@ createRouter :: ServerContext -> ServerPart Response
 createRouter context = msum
     [ dir "api" $ dir "proxy" $ do
           url <- look "url"
-          proxy
-              (whitelist context)
-              (secrets context)
-              (pack url)
+          proxy (rateLimiter context) (whitelist context, secrets context, pack url)
     , if productionMode context then withCache staticFiles else noCache staticFiles
     ]
     where

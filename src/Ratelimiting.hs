@@ -17,18 +17,15 @@ data RateLimitState = RateLimitState
     , windowStart :: UTCTime
     } deriving (Show, Eq)
 
-type RateLimitMap = Map ClientIP RateLimitState
+type Clients = Map ClientIP RateLimitState
 
 data RateLimiter = RateLimiter
     { limiterMaxRequests :: Int
     , limiterWindowDuration :: NominalDiffTime
-    , clients :: RateLimitMap
+    , clients :: Clients
     } deriving (Show)
 
-data RateLimitResult
-    = Allowed
-    | Rejected
-    deriving (Show, Eq)
+data Answer = Allowed | Rejected deriving (Show, Eq)
 
 -- ----------------------
 -- Initialization
@@ -44,39 +41,39 @@ newRateLimiter (Just config) = Just RateLimiter
 -- ----------------------
 -- Rate limiting
 -- ----------------------
-checkRateLimit :: ClientIP -> UTCTime -> State RateLimiter RateLimitResult
-checkRateLimit ip now = do
+checkLimit :: ClientIP -> UTCTime -> State RateLimiter Answer
+checkLimit ip now = do
     limiter <- get
     case M.lookup ip (clients limiter) of
-        Nothing     -> allowNewClient ip now
-        Just client -> checkExistingClient ip now client
+        Nothing     -> newClient ip now
+        Just client -> existingClient ip now client
 
 -- ----------------------
 -- State management
 -- ----------------------
-allowNewClient :: ClientIP -> UTCTime -> State RateLimiter RateLimitResult
-allowNewClient ip now = do
+newClient :: ClientIP -> UTCTime -> State RateLimiter Answer
+newClient ip now = do
     insertClient ip (RateLimitState 1 now)
     return Allowed
 
-checkExistingClient :: ClientIP -> UTCTime -> RateLimitState -> State RateLimiter RateLimitResult
-checkExistingClient ip now client = do
+existingClient :: ClientIP -> UTCTime -> RateLimitState -> State RateLimiter Answer
+existingClient ip now client = do
     limiter <- get
-    if windowExpired now client limiter
-        then resetClientWindow ip now
-        else checkActiveWindow ip client limiter
+    if expired now client limiter
+        then reset ip now
+        else isAllowed ip client limiter
 
-windowExpired :: UTCTime -> RateLimitState -> RateLimiter -> Bool
-windowExpired now client limiter =
+expired :: UTCTime -> RateLimitState -> RateLimiter -> Bool
+expired now client limiter =
     diffUTCTime now (windowStart client) >= limiterWindowDuration limiter
 
-resetClientWindow :: ClientIP -> UTCTime -> State RateLimiter RateLimitResult
-resetClientWindow ip now = do
+reset :: ClientIP -> UTCTime -> State RateLimiter Answer
+reset ip now = do
     insertClient ip (RateLimitState 1 now)
     return Allowed
 
-checkActiveWindow :: ClientIP -> RateLimitState -> RateLimiter -> State RateLimiter RateLimitResult
-checkActiveWindow ip client limiter
+isAllowed :: ClientIP -> RateLimitState -> RateLimiter -> State RateLimiter Answer
+isAllowed ip client limiter
     | requests client < limiterMaxRequests limiter = do
         insertClient ip client { requests = requests client + 1 }
         return Allowed

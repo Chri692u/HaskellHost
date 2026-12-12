@@ -25,7 +25,7 @@ Port is optional to provide and defaults to `8080`.
 ```
 rule := "folder" = path
 ```
-Website is a path to a folder containing an `index.html` file and is non-optional to provide.
+Website is a `path` to a folder containing an `index.html` file and is non-optional to provide.
 
 ### Production flag
 ```
@@ -47,7 +47,7 @@ rule := "secrets" = "file" path | "env" [ strings ] | "NONE"
 ```
 Secrets are non-optional to provide in the config and the types are explained by the following:
 - *NONE:* No secrets are to explicitly state you will not be supplying environment variables or a file.
-- *file:* Secret files are paths to environement files like `/example-website/secrets.env` with `KEY=VALUE` pairs. Env files are intended for development and not production.
+- *file:* Secret files are `paths` to environement files like `/example-website/secrets.env` with `KEY=VALUE` pairs. Env files are intended for development and not production.
 - *env:* Environment variables are recommended when `production = true`, HaskellHost will issue a warning otherwise. It simply uses the environment variables on the system.
 
 ### Rate-limit
